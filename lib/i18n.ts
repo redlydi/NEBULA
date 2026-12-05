@@ -150,9 +150,9 @@ export const copy: Record<Locale, Copy> = {
     home: {
       eyebrow: "Подписка",
       status: {
-        disconnected: "Нет подписки",
+        disconnected: "Доступ не оформлен",
         connecting: "Открываем Happ",
-        connected: "Подписка активна",
+        connected: "Доступ активен",
         reconnecting: "Сверка",
         error: "Нет доступа",
       },

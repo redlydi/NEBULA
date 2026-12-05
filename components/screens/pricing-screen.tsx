@@ -108,7 +108,9 @@ export function PricingScreen({ t, locale }: { t: Copy; locale: Locale }) {
               haptic("select")
             }}
           >
-            <span className="plan-name">{t.pricing.plans[item.id].name}</span>
+            <span className="plan-summary"><strong>{t.pricing.plans[item.id].name}</strong>
+              <small>{item.devices} {locale === "ru" ? (item.devices === 1 ? "устройство" : item.devices === 2 ? "устройства" : "устройств") : (item.devices === 1 ? "device" : "devices")} · {item.trafficGb ?? "∞"} {t.home.gb}</small></span>
+            {item.id === "pair" && <span className="recommend">{locale === "ru" ? "Советуем" : "Our pick"}</span>}
             <span className="plan-amt num">
               {formatRub(monthlyEquivalent(item, period), locale)}
             </span>
@@ -121,6 +123,13 @@ export function PricingScreen({ t, locale }: { t: Copy; locale: Locale }) {
         <p className="price num price-in">{formatRub(total, locale)}</p>
         <p className="caption">{periodNote}</p>
         <p className="plan-line">{t.pricing.plans[planId].line}</p>
+      </div>
+
+      <div className="pay-block">
+        <Button type="button" className="pay" size="lg" onClick={() => setShowNotice(true)}>
+          {t.pricing.pay} {formatRub(total, locale)}
+        </Button>
+        <p className="caption fine" role="status">{showNotice ? t.pricing.fine : ""}</p>
       </div>
 
       <form className="promo" onSubmit={onApply}>
@@ -154,13 +163,6 @@ export function PricingScreen({ t, locale }: { t: Copy; locale: Locale }) {
           {promoState === "message" ? promoMessage : ""}
         </p>
       </form>
-
-      <div className="pay-block">
-        <Button type="button" className="pay" size="lg" onClick={() => setShowNotice(true)}>
-          {t.pricing.pay} {formatRub(total, locale)}
-        </Button>
-        <p className="caption fine" role="status">{showNotice ? t.pricing.fine : ""}</p>
-      </div>
 
       <div className="compare-block">
         <p className="label">{t.pricing.compare}</p>

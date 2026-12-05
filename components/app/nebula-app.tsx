@@ -68,6 +68,11 @@ export function NebulaApp() {
   useEffect(() => {
     if (!client) return
     void refreshAccount()
+    const onReturn = () => {
+      if (document.visibilityState === "visible") void refreshAccount()
+    }
+    document.addEventListener("visibilitychange", onReturn)
+    return () => document.removeEventListener("visibilitychange", onReturn)
   }, [client])
 
   useEffect(() => {

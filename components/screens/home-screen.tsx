@@ -45,25 +45,28 @@ export function HomeScreen({
 }) {
   return (
     <section className="home" data-connection={state}>
-      <div className="home-status" role="status" aria-live="polite">
-        <p className="label">{t.home.eyebrow}</p>
-        <h1 className="display" data-tone={state === "error" ? "danger" : "default"}>
-          {title}
-        </h1>
-        <p className="caption home-note">{note}</p>
+      <div className="observatory" onPointerMove={(event) => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+        const rect = event.currentTarget.getBoundingClientRect()
+        event.currentTarget.style.setProperty("--drift", `${((event.clientX - rect.left) / rect.width - .5) * 8}px`)
+      }} onPointerLeave={(event) => event.currentTarget.style.removeProperty("--drift")}>
+        <div className="lens-field" aria-hidden="true"><div className="disk" /></div>
+        <div className="home-status" role="status">
+          <p className="label"><span className="status-light" />{t.home.eyebrow}</p>
+          <h1 key={title} className="display">{title}</h1>
+          <p className="caption home-note">{note}</p>
+        </div>
       </div>
-
-      <div className="horizon-card">
-        <div className="horizon" aria-hidden="true"><i /></div>
-        <button type="button" className="happ-cta" disabled={!canOpen} onClick={onOrb}>
-          {t.home.actionOpen} <span aria-hidden="true">↗</span>
+      <dl className="readouts">
+        <div><dt>{t.home.expires}</dt><dd>{expiresLabel}</dd></div>
+        <div><dt>{t.home.traffic}</dt><dd>{trafficLabel}</dd></div>
+      </dl>
+      <div className="launch">
+        <button type="button" className="happ-cta" disabled={state === "connecting" || state === "reconnecting" || (action === t.home.actionOpen && !canOpen)} aria-busy={state === "connecting" || state === "reconnecting"} onClick={onOrb}>
+          {state === "connecting" ? title : action} <span aria-hidden="true">{state === "connecting" || state === "reconnecting" ? "…" : "↗"}</span>
         </button>
         <p className="caption">{locale === "ru" ? "VPN подключается в приложении Happ." : "Connect your VPN in the Happ app."}</p>
-        {!canOpen && state !== "connecting" && state !== "reconnecting" && action !== t.home.actionOpen && (
-          <button type="button" className="fallback-action" onClick={onOrb}>{action}</button>
-        )}
       </div>
-
       <div className="spec">
         <button
           type="button"
@@ -77,18 +80,12 @@ export function HomeScreen({
             <IconChevronRight />
           </span>
         </button>
-        <div className="spec-row">
-          <span>{t.home.expires}</span>
-          <span className="spec-value">{expiresLabel}</span>
-        </div>
+
         <div className="spec-row">
           <span>{t.home.devices}</span>
           <span className="spec-value num">{devicesLabel}</span>
         </div>
-        <div className="spec-row">
-          <span>{t.home.traffic}</span>
-          <span className="spec-value num">{trafficLabel}</span>
-        </div>
+
         <div className="spec-row">
           <span>{t.home.happ}</span>
           <span className="spec-value spec-stack">

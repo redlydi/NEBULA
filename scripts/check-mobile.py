@@ -1,0 +1,62 @@
+"""Run against the local production server. Only the session response is simulated."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+out = Path("screenshots")
+out.mkdir(exist_ok=True)
+account = {
+    "mode": "development",
+    "user": {"name": "Алекс", "referralCode": "NEBULA6"},
+    "referral": {"invited": 3, "bonusDays": 9},
+    "subscription": {"planId": "pair", "status": "active", "endsAt": "2027-01-18",
+                     "trafficUsedBytes": 18400000000, "trafficLimitBytes": 600000000000,
+                     "deviceLimit": 2},
+    "access": {"state": "active", "openUrl": "https://example.invalid/open", "devicesSeen": 1},
+}
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel="chrome")
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    pending = []
+    page.route("**/api/session", lambda route: pending.append(route))
+    page.goto("http://127.0.0.1:4177")
+    expect(page.locator(".happ-cta")).to_be_disabled()
+    expect(page.locator(".home")).to_have_attribute("data-connection", "reconnecting")
+    page.wait_for_function("document.readyState === 'complete'")
+    def respond(payload):
+        for _ in range(100):
+            if pending:
+                break
+            page.wait_for_timeout(50)
+        pending.pop(0).fulfill(json=payload)
+    def refresh(payload):
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        respond(payload)
+    respond({"ok": False})
+    expect(page.locator(".happ-cta")).to_have_text("Повторить ↗")
+    page.locator(".happ-cta").click()
+    respond({"ok": True, "account": {}})
+    expect(page.locator("h1")).to_have_text("Доступ не оформлен")
+    refresh({"ok": True, "account": account})
+    expect(page.locator("h1")).to_have_text("Доступ активен")
+    expect(page.locator(".readouts")).to_contain_text("18,4")
+    page.screenshot(path=out / "home.png")
+    page.evaluate("window.open = () => null")
+    page.locator(".happ-cta").click()
+    expect(page.locator(".happ-cta")).to_have_attribute("aria-busy","true")
+    expect(page.locator("h1")).to_have_text("Доступ активен")
+    refresh({"ok": True, "account": {**account, "access": {"state": "expired"}}})
+    expect(page.locator("h1")).to_have_text("Подписка истекла")
+    for idx, tab in enumerate(["pricing", "friends", "settings"], start=1):
+        page.locator("nav button").nth(idx).click()
+        expect(page.locator("main")).to_have_attribute("data-screen", tab)
+        page.screenshot(path=out / (tab + ".png"))
+        page.set_viewport_size({"width": 320, "height": 640})
+        assert page.locator("main").evaluate("el => el.scrollWidth <= el.clientWidth")
+        page.set_viewport_size({"width": 390, "height": 844})
+        if tab == "pricing":
+            requests = []
+            page.on("request", lambda request: requests.append(request.url))
+            page.locator("button.pay").click()
+            expect(page.get_by_text("Оплата скоро появится")).to_be_visible()
+            assert not any("/checkout" in url for url in requests)
+    browser.close()

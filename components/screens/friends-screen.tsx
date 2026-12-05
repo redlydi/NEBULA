@@ -63,14 +63,10 @@ export function FriendsScreen({
     <section className="friends">
       <h1 className="h1">{t.friends.title}</h1>
 
-      <div className="friend-stats">
-        <p className="stat-value num">{formatGroup(invited, locale)}</p>
-        <p className="caption">{t.friends.invited}</p>
-        <p className="stat-value stat-secondary num">
-          {formatGroup(bonusDays, locale)}
-        </p>
-        <p className="caption">{t.friends.days}</p>
-      </div>
+      <dl className="readouts invite-metrics">
+        <div><dt>{t.friends.invited}</dt><dd>{formatGroup(invited, locale)}</dd></div>
+        <div><dt>{t.friends.days}</dt><dd>+{formatGroup(bonusDays, locale)}</dd></div>
+      </dl>
 
       <p className="rule">{t.friends.rule}</p>
 

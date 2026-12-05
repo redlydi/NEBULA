@@ -18,3 +18,14 @@ jobs:
           name: NEBULA-source
           path: NEBULA-source.zip
           if-no-files-found: error
+      - run: pip install playwright==1.56.0
+      - name: Check mobile screens on local fixtures
+        run: |
+          npm start > /tmp/nebula-server.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4177/ -o /dev/null
+          python scripts/check-mobile.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-screens
+          path: screenshots/*.png
+          if-no-files-found: error
