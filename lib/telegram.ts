@@ -86,7 +86,7 @@ export function applyTelegramChrome(theme: "light" | "dark") {
   }
 }
 
-export function openHttps(url: string) {
+export function openHttps(url: string, sameWindow = false) {
   if (!/^https:\/\//.test(url)) return
   const app = getTelegram()
   if (app?.openLink && supports(app, "6.4")) {
@@ -96,6 +96,10 @@ export function openHttps(url: string) {
     } catch {
       /* Fall through to a normal window. */
     }
+  }
+  if (sameWindow) {
+    window.location.assign(url)
+    return
   }
   window.open(url, "_blank", "noopener,noreferrer")
 }

@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     page.route("**/api/session", lambda route: pending.append(route))
     page.goto("http://127.0.0.1:4177")
     expect(page.locator(".happ-cta")).to_be_disabled()
-    expect(page.locator(".home")).to_have_attribute("data-connection", "reconnecting")
+    expect(page.locator(".home")).to_have_attribute("data-access", "loading")
     page.wait_for_function("document.readyState === 'complete'")
     def respond(payload):
         for _ in range(100):
@@ -39,11 +39,27 @@ with sync_playwright() as pw:
     refresh({"ok": True, "account": account})
     expect(page.locator("h1")).to_have_text("Доступ активен")
     expect(page.locator(".readouts")).to_contain_text("18,4")
+    page.wait_for_function("""async () => {
+        await Promise.all(["idle", "active"].map(state => {
+          const image = new Image(); image.src = "/brand/black-hole-" + state + ".webp";
+          return image.decode();
+        })); return true
+    }""")
     page.screenshot(path=out / "home.png")
-    page.evaluate("window.open = () => null")
+    assert page.locator(".film-glint").evaluate("el => getComputedStyle(el).animationName") == "none"
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("""window.Telegram = { WebApp: {
+        isVersionAtLeast: () => true, openLink: url => window.testHappUrl = url
+    }}""")
     page.locator(".happ-cta").click()
     expect(page.locator(".happ-cta")).to_have_attribute("aria-busy","true")
+    expect(page.locator("h1")).to_have_text("Открываем Happ")
+    page.wait_for_function("getComputedStyle(document.querySelector('.film-warm')).opacity >= 0.97")
+    page.screenshot(path=out / "home-launch.png")
+    page.wait_for_function("window.testHappUrl === 'https://example.invalid/open'")
     expect(page.locator("h1")).to_have_text("Доступ активен")
+    page.wait_for_function("getComputedStyle(document.querySelector('.film-warm')).opacity === '0'")
+    page.emulate_media(reduced_motion="reduce")
     refresh({"ok": True, "account": {**account, "access": {"state": "expired"}}})
     expect(page.locator("h1")).to_have_text("Подписка истекла")
     for idx, tab in enumerate(["pricing", "friends", "settings"], start=1):
@@ -59,4 +75,10 @@ with sync_playwright() as pw:
             page.locator("button.pay").click()
             expect(page.get_by_text("Оплата скоро появится")).to_be_visible()
             assert not any("/checkout" in url for url in requests)
+    page.get_by_role("radio", name="Светлая").click()
+    expect(page.locator(".app-stage")).to_have_attribute("data-theme","light")
+    page.locator("nav button").first.click()
+    expect(page.locator(".black-hole")).to_be_visible()
+    page.set_viewport_size({"width": 320, "height": 640})
+    assert page.locator("main").evaluate("el => el.scrollWidth <= el.clientWidth")
     browser.close()

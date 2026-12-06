@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
+import { useHappLaunch } from "@/components/connect/use-happ-launch"
 import { BrandPanel } from "@/components/app/brand-panel"
 import { TabBar } from "@/components/app/tab-bar"
 import { Mark } from "@/components/brand/mark"
@@ -12,7 +13,7 @@ import {
   type Account,
 } from "@/lib/account"
 import { FriendsScreen } from "@/components/screens/friends-screen"
-import { HomeScreen } from "@/components/screens/home-screen"
+import { HomeScreen, type HomeState } from "@/components/screens/home-screen"
 import { PricingScreen } from "@/components/screens/pricing-screen"
 import { SettingsScreen } from "@/components/screens/settings-screen"
 import { copy } from "@/lib/i18n"
@@ -27,10 +28,9 @@ import {
   applyTelegramChrome,
   getTelegram,
   haptic,
-  openHttps,
   writeClipboard,
 } from "@/lib/telegram"
-import type { ConnectionState, Preferences, ResolvedTheme, TabId, ThemeMode } from "@/lib/types"
+import type { Preferences, ResolvedTheme, TabId, ThemeMode } from "@/lib/types"
 import type { Copy } from "@/lib/i18n"
 
 export function NebulaApp() {
@@ -41,7 +41,7 @@ export function NebulaApp() {
   )
   const client = useSyncExternalStore(subscribeNothing, getClientFlag, getServerFlag)
   const [tab, setTab] = useState<TabId>("home")
-  const [opening, setOpening] = useState(false)
+  const { opening, launch, reset } = useHappLaunch()
   const [copied, setCopied] = useState(false)
   const account = useSyncExternalStore(subscribeAccount, readAccount, getServerAccount)
   const keyboard = useKeyboardOpen()
@@ -87,6 +87,7 @@ export function NebulaApp() {
 
   function selectTab(next: TabId) {
     if (next === tab) return
+    reset()
     setTab(next)
     haptic("select")
   }
@@ -101,10 +102,7 @@ export function NebulaApp() {
       return
     }
     if (!account.openUrl) return
-    setOpening(true)
-    openHttps(account.openUrl)
-    haptic("light")
-    window.setTimeout(() => setOpening(false), 900)
+    launch(account.openUrl)
   }
 
   return (
@@ -136,7 +134,6 @@ export function NebulaApp() {
               devicesLabel={view.devicesLabel}
               trafficLabel={account.phase === "ready" ? view.trafficLabel : "—"}
               happLabel={view.happLabel}
-              channelLabel={view.channelLabel}
               copied={copied}
               canCopy={Boolean(account.subscriptionUrl)}
               onOrb={() => onOrb(view.primary)}
@@ -190,14 +187,14 @@ export function NebulaApp() {
 type HomePrimary = "plans" | "open" | "refresh"
 
 function homeView(t: Copy, account: Account, opening: boolean, locale: "ru" | "en") {
-  let state: ConnectionState = "disconnected"
+  let state: HomeState = "none"
   let title = t.home.status.disconnected
   let note = t.home.noteNone
   let action = t.home.actionPlans
   let primary: HomePrimary = "plans"
 
   if (account.phase === "loading") {
-    state = "reconnecting"
+    state = "loading"
     title = t.home.status.reconnecting
     note = t.home.noteLoading
     action = t.home.actionWait
@@ -209,7 +206,7 @@ function homeView(t: Copy, account: Account, opening: boolean, locale: "ru" | "e
     action = t.home.actionRetry
     primary = "refresh"
   } else if (opening) {
-    state = "connecting"
+    state = "opening"
     title = t.home.status.connecting
     note = t.home.noteOpening
     action = t.home.actionWait
@@ -233,7 +230,7 @@ function homeView(t: Copy, account: Account, opening: boolean, locale: "ru" | "e
     action = t.home.actionOpen
     primary = "open"
   } else if (account.access === "active") {
-    state = "connected"
+    state = "ready"
     title = t.home.status.connected
     note = t.home.noteActive
     action = t.home.actionOpen
@@ -252,7 +249,6 @@ function homeView(t: Copy, account: Account, opening: boolean, locale: "ru" | "e
     account.trafficLimitBytes === null
       ? `${used} ${t.home.gb}`
       : `${used} / ${formatGroup(Math.round(account.trafficLimitBytes / 1_000_000_000), locale)} ${t.home.gb}`
-  const days = account.daysLeft === null ? "—" : formatGroup(account.daysLeft, locale)
 
   return {
     state,
@@ -260,13 +256,11 @@ function homeView(t: Copy, account: Account, opening: boolean, locale: "ru" | "e
     note,
     action,
     primary,
-    days,
     planLabel,
     expiresLabel,
     devicesLabel,
     trafficLabel,
     happLabel: account.lastFetchAt ? formatDate(Date.parse(account.lastFetchAt), locale) : "—",
-    channelLabel: account.access === "active" || account.access === "unconfigured" ? "Happ" : t.home.channelOff,
   }
 }
 

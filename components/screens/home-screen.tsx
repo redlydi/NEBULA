@@ -1,8 +1,11 @@
 "use client"
 
+import { BlackHoleVisual } from "@/components/brand/black-hole-visual"
 import { IconChevronRight } from "@/components/icons"
 import type { Copy } from "@/lib/i18n"
-import type { ConnectionState, Locale } from "@/lib/types"
+import type { Locale } from "@/lib/types"
+
+export type HomeState = "none" | "ready" | "opening" | "loading" | "error"
 
 export function HomeScreen({
   t,
@@ -17,7 +20,6 @@ export function HomeScreen({
   devicesLabel,
   trafficLabel,
   happLabel,
-  channelLabel,
   copied,
   canCopy,
   onOrb,
@@ -26,7 +28,7 @@ export function HomeScreen({
 }: {
   t: Copy
   locale: Locale
-  state: ConnectionState
+  state: HomeState
   canOpen: boolean
   title: string
   note: string
@@ -36,7 +38,6 @@ export function HomeScreen({
   devicesLabel: string
   trafficLabel: string
   happLabel: string
-  channelLabel: string
   copied: boolean
   canCopy: boolean
   onOrb: () => void
@@ -44,13 +45,9 @@ export function HomeScreen({
   onCopy: () => void
 }) {
   return (
-    <section className="home" data-connection={state}>
-      <div className="observatory" onPointerMove={(event) => {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-        const rect = event.currentTarget.getBoundingClientRect()
-        event.currentTarget.style.setProperty("--drift", `${((event.clientX - rect.left) / rect.width - .5) * 8}px`)
-      }} onPointerLeave={(event) => event.currentTarget.style.removeProperty("--drift")}>
-        <div className="lens-field" aria-hidden="true"><div className="disk" /></div>
+    <section className="home" data-access={state}>
+      <div className="observatory">
+        <BlackHoleVisual launching={state === "opening"} />
         <div className="home-status" role="status">
           <p className="label"><span className="status-light" />{t.home.eyebrow}</p>
           <h1 key={title} className="display">{title}</h1>
@@ -62,8 +59,8 @@ export function HomeScreen({
         <div><dt>{t.home.traffic}</dt><dd>{trafficLabel}</dd></div>
       </dl>
       <div className="launch">
-        <button type="button" className="happ-cta" disabled={state === "connecting" || state === "reconnecting" || (action === t.home.actionOpen && !canOpen)} aria-busy={state === "connecting" || state === "reconnecting"} onClick={onOrb}>
-          {state === "connecting" ? title : action} <span aria-hidden="true">{state === "connecting" || state === "reconnecting" ? "…" : "↗"}</span>
+        <button type="button" className="happ-cta" disabled={state === "opening" || state === "loading" || (action === t.home.actionOpen && !canOpen)} aria-busy={state === "opening" || state === "loading"} onClick={onOrb}>
+          {state === "opening" ? title : action} <span aria-hidden="true">{state === "opening" || state === "loading" ? "…" : "↗"}</span>
         </button>
         <p className="caption">{locale === "ru" ? "VPN подключается в приложении Happ." : "Connect your VPN in the Happ app."}</p>
       </div>
@@ -86,7 +83,7 @@ export function HomeScreen({
           <span className="spec-value num">{devicesLabel}</span>
         </div>
 
-        <div className="spec-row">
+        {(canCopy || happLabel !== "—") && <div className="spec-row">
           <span>{t.home.happ}</span>
           <span className="spec-value spec-stack">
             <span>{happLabel}</span>
@@ -96,11 +93,7 @@ export function HomeScreen({
               </button>
             ) : null}
           </span>
-        </div>
-        <div className="spec-row">
-          <span>{t.home.channel}</span>
-          <span className="spec-value">{channelLabel}</span>
-        </div>
+        </div>}
       </div>
     </section>
   )
