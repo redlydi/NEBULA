@@ -16,6 +16,9 @@ account = {
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome")
     page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    page.add_init_script("""if (!localStorage.getItem('nebula.preferences.v1')) {
+        localStorage.setItem('nebula.preferences.v1', JSON.stringify({theme:'light', locale:'ru'}))
+    }""")
     pending = []
     page.route("**/api/session", lambda route: pending.append(route))
     page.goto("http://127.0.0.1:4177")
@@ -72,9 +75,18 @@ with sync_playwright() as pw:
         if tab == "pricing":
             requests = []
             page.on("request", lambda request: requests.append(request.url))
+            page.get_by_role("radio", name="Квартал", exact=False).click()
+            expect(page.locator(".price")).to_contain_text("1")
+            expect(page.locator(".price")).to_contain_text("480")
+            page.screenshot(path=out / "pricing-quarter.png")
             page.locator("button.pay").click()
             expect(page.get_by_text("Оплата скоро появится")).to_be_visible()
             assert not any("/checkout" in url for url in requests)
+    page.get_by_role("button", name="Устройства").click()
+    expect(page.get_by_role("dialog")).to_be_visible()
+    page.screenshot(path=out / "devices.png")
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("dialog")).to_have_count(0)
     expect(page.get_by_role("radio", name="Светлая")).to_have_count(0)
     page.get_by_role("radio", name="English").click()
     expect(page.locator("h1")).to_have_text("Settings")

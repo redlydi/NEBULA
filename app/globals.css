@@ -1306,3 +1306,7 @@
 .settings .setting-row { justify-content:flex-start; gap:12px; min-height:48px; }
 .settings .setting-row .setting-icon { color:var(--blue); flex-shrink:0; }
 .settings .setting-row svg:last-child { margin-left:auto; }
+.pricing details.compare-block { margin-top:12px; }
+.compare-block summary { cursor:pointer; padding:13px 10px; min-height:44px; color:var(--text-secondary); font-size:14px; }
+.compare-block[open] summary { color:var(--text); }
+.compare-block[open] .compare { margin-bottom:12px; }

@@ -166,8 +166,8 @@ export function PricingScreen({ t, locale }: { t: Copy; locale: Locale }) {
         </p>
       </form>
 
-      <div className="compare-block">
-        <p className="label">{t.pricing.compare}</p>
+      <details className="compare-block">
+        <summary>{t.pricing.compare}</summary>
         <table className="compare">
           <caption className="sr-only">{t.pricing.compare}</caption>
           <thead>
@@ -228,7 +228,7 @@ export function PricingScreen({ t, locale }: { t: Copy; locale: Locale }) {
             </tr>
           </tbody>
         </table>
-      </div>
+      </details>
 
     </section>
   )
