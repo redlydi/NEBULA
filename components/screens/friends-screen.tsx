@@ -1,5 +1,6 @@
 "use client"
 
+import { HorizonMark } from "@/components/brand/identity"
 import { useState } from "react"
 import { formatDate, formatGroup } from "@/lib/format"
 import { fill, type Copy } from "@/lib/i18n"
@@ -63,14 +64,11 @@ export function FriendsScreen({
     <section className="friends">
       <h1 className="h1">{t.friends.title}</h1>
 
-      <dl className="readouts invite-metrics">
-        <div><dt>{t.friends.invited}</dt><dd>{formatGroup(invited, locale)}</dd></div>
-        <div><dt>{t.friends.days}</dt><dd>+{formatGroup(bonusDays, locale)}</dd></div>
-      </dl>
-
       <p className="rule">{t.friends.rule}</p>
 
+      <div className="invite-ticket">
       <div className="code-block">
+        <HorizonMark size={76} />
         <p className="label">{t.friends.code}</p>
         <p className="code-value">{code}</p>
       </div>
@@ -78,13 +76,19 @@ export function FriendsScreen({
         <button type="button" className="code-action" data-copied={copied || undefined} onClick={onCopy}>
           {copied ? t.friends.copied : t.friends.copy}
         </button>
-        <button type="button" className="code-action" onClick={onShare}>
+        <button type="button" className="code-action glass-action" onClick={onShare}>
           {t.friends.share}
         </button>
+      </div>
       </div>
       <p className="form-note" role={failed ? "alert" : undefined}>
         {failed ? t.friends.copyFailed : ""}
       </p>
+
+      <dl className="readouts invite-metrics">
+        <div><dt>{t.friends.invited}</dt><dd>{formatGroup(invited, locale)}</dd></div>
+        <div><dt>{t.friends.days}</dt><dd>+{formatGroup(bonusDays, locale)}</dd></div>
+      </dl>
 
       <div className="history">
         <p className="label">{t.friends.history}</p>
@@ -95,7 +99,7 @@ export function FriendsScreen({
             {entries.map((entry) => (
               <li key={entry.id} className="ledger-row">
                 <span>{formatDate(Date.parse(entry.at), locale)}</span>
-                <span className="num">+{entry.days}</span>
+                <span className="bonus num">+{entry.days} {locale === "ru" ? "дн." : "d"}</span>
               </li>
             ))}
           </ul>

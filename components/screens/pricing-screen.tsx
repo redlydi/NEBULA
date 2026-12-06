@@ -58,7 +58,8 @@ export function PricingScreen({ t, locale }: { t: Copy; locale: Locale }) {
       setPromoState("message")
       haptic("error")
     } catch {
-      setPromoState("idle")
+      setPromoMessage(locale === "ru" ? "Не удалось проверить код. Попробуйте ещё раз." : "Could not check the code. Try again.")
+      setPromoState("message")
     }
   }
 
@@ -71,6 +72,7 @@ export function PricingScreen({ t, locale }: { t: Copy; locale: Locale }) {
           role="radiogroup"
           aria-label={t.pricing.periodLabel}
         >
+          <span className="period-lens" aria-hidden="true" style={{ transform: `translateX(${PERIODS.indexOf(period) * 100}%)` }} />
           {PERIODS.map((item) => (
             <button
               key={item}
@@ -126,7 +128,7 @@ export function PricingScreen({ t, locale }: { t: Copy; locale: Locale }) {
       </div>
 
       <div className="pay-block">
-        <Button type="button" className="pay" size="lg" onClick={() => setShowNotice(true)}>
+        <Button type="button" className="pay glass-action" size="lg" onClick={() => { setShowNotice(true); haptic("light") }}>
           {t.pricing.pay} {formatRub(total, locale)}
         </Button>
         <p className="caption fine" role="status">{showNotice ? t.pricing.fine : ""}</p>

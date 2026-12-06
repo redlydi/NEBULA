@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
 import { useHappLaunch } from "@/components/connect/use-happ-launch"
 import { BrandPanel } from "@/components/app/brand-panel"
 import { TabBar } from "@/components/app/tab-bar"
-import { Mark } from "@/components/brand/mark"
+import { HorizonMark, Wordmark } from "@/components/brand/identity"
 import {
   readAccount,
   refreshAccount,
@@ -30,7 +30,7 @@ import {
   haptic,
   writeClipboard,
 } from "@/lib/telegram"
-import type { Preferences, ResolvedTheme, TabId, ThemeMode } from "@/lib/types"
+import type { Preferences, TabId } from "@/lib/types"
 import type { Copy } from "@/lib/i18n"
 
 export function NebulaApp() {
@@ -55,7 +55,6 @@ export function NebulaApp() {
     })
   }, [])
 
-  const resolved = useResolvedTheme(prefs.theme, client)
   const t = copy[prefs.locale]
 
   useEffect(() => {
@@ -63,7 +62,7 @@ export function NebulaApp() {
     document.documentElement.lang = prefs.locale
   }, [client, prefs.locale])
 
-  useTelegram(resolved, client)
+  useTelegram(client)
 
   useEffect(() => {
     if (!client) return
@@ -106,17 +105,18 @@ export function NebulaApp() {
   }
 
   return (
-    <div className="app-stage" data-theme={resolved}>
+    <div className="app-stage" data-opening={opening}>
       <BrandPanel lead={t.brand.lead} now={t.brand.now} section={t.nav[tab]} />
       <div className="app-column">
         <header className="app-header">
           <button
             type="button"
             className="brand-lockup"
+            aria-label="NEBULA"
             onClick={() => selectTab("home")}
           >
-            <Mark size={22} />
-            <span className="wordmark">NEBULA</span>
+            <HorizonMark />
+            <Wordmark />
           </button>
         </header>
         <main className="app-main screen-in" key={tab} data-screen={tab}>
@@ -131,6 +131,9 @@ export function NebulaApp() {
               action={view.action}
               planLabel={view.planLabel}
               expiresLabel={view.expiresLabel}
+              daysLeft={account.phase === "ready" ? account.daysLeft : null}
+              trafficRatio={account.phase === "ready" && account.trafficLimitBytes && account.trafficLimitBytes > 0
+                ? Math.min(1, account.trafficUsedBytes / account.trafficLimitBytes) : null}
               devicesLabel={view.devicesLabel}
               trafficLabel={account.phase === "ready" ? view.trafficLabel : "—"}
               happLabel={view.happLabel}
@@ -168,12 +171,10 @@ export function NebulaApp() {
             <SettingsScreen
               t={t}
               locale={prefs.locale}
-              theme={prefs.theme}
               code={account.referralCode || prefs.referralCode}
               name={account.name}
               mode={account.mode}
               clients={account.clients}
-              onTheme={(theme) => updatePrefs({ theme })}
               onLocale={(locale) => updatePrefs({ locale })}
             />
           ) : null}
@@ -297,50 +298,7 @@ function useKeyboardOpen() {
   return useSyncExternalStore(subscribeKeyboard, keyboardOpen, getServerFlag)
 }
 
-function systemTheme(): ResolvedTheme {
-  const telegram = getTelegram()
-  if (telegram?.colorScheme) return telegram.colorScheme === "dark" ? "dark" : "light"
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-}
-
-function subscribeSystem(onChange: () => void) {
-  const media = window.matchMedia("(prefers-color-scheme: dark)")
-  media.addEventListener("change", onChange)
-  let telegram = getTelegram()
-  telegram?.onEvent?.("themeChanged", onChange)
-  const onBoot = () => {
-    telegram?.offEvent?.("themeChanged", onChange)
-    telegram = getTelegram()
-    telegram?.onEvent?.("themeChanged", onChange)
-    onChange()
-  }
-  window.addEventListener("nebula-theme-source", onBoot)
-  return () => {
-    media.removeEventListener("change", onChange)
-    window.removeEventListener("nebula-theme-source", onBoot)
-    telegram?.offEvent?.("themeChanged", onChange)
-  }
-}
-
-function useResolvedTheme(mode: ThemeMode, client: boolean): ResolvedTheme {
-  const system = useSyncExternalStore(subscribeSystem, systemTheme, () => "dark" as const)
-  const resolved: ResolvedTheme = mode === "system" ? system : mode
-
-  useEffect(() => {
-    if (!client) return
-    const root = document.documentElement
-    root.dataset.theme = resolved
-    root.classList.toggle("dark", resolved === "dark")
-    root.style.colorScheme = resolved
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", resolved === "dark" ? "#090B13" : "#F3F4F7")
-  }, [client, resolved])
-
-  return resolved
-}
-
-function useTelegram(theme: ResolvedTheme, hydrated: boolean) {
+function useTelegram(hydrated: boolean) {
   useEffect(() => {
     if (!hydrated) return
     let stop = false
@@ -356,8 +314,7 @@ function useTelegram(theme: ResolvedTheme, hydrated: boolean) {
       } catch {
         /* The bridge is optional outside Telegram. */
       }
-      applyTelegramChrome(theme)
-      window.dispatchEvent(new Event("nebula-theme-source"))
+      applyTelegramChrome()
       return true
     }
 
@@ -369,7 +326,7 @@ function useTelegram(theme: ResolvedTheme, hydrated: boolean) {
       giveUp = window.setTimeout(() => window.clearInterval(poll), 4000)
     }
 
-    const onViewport = () => applyTelegramChrome(theme)
+    const onViewport = () => applyTelegramChrome()
     const app = getTelegram()
     app?.onEvent?.("viewportChanged", onViewport)
     app?.onEvent?.("safeAreaChanged", onViewport)
@@ -384,5 +341,5 @@ function useTelegram(theme: ResolvedTheme, hydrated: boolean) {
       current?.offEvent?.("safeAreaChanged", onViewport)
       current?.offEvent?.("contentSafeAreaChanged", onViewport)
     }
-  }, [hydrated, theme])
+  }, [hydrated])
 }

@@ -2,7 +2,6 @@ import type {
   Locale,
   Preferences,
   SessionSnapshot,
-  ThemeMode,
 } from "@/lib/types"
 
 export const PREFERENCES_KEY = "nebula.preferences.v1"
@@ -16,7 +15,6 @@ export const defaultSession = (): SessionSnapshot => ({
 })
 
 const SERVER_PREFERENCES: Preferences = {
-  theme: "dark",
   locale: "ru",
   referralCode: "",
   session: { state: "disconnected", startedAt: null, frozenMs: null },
@@ -36,10 +34,6 @@ function createReferralCode() {
   return Array.from(bytes, (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join(
     "",
   )
-}
-
-function isTheme(value: unknown): value is ThemeMode {
-  return value === "light" || value === "dark" || value === "system"
 }
 
 function isLocale(value: unknown): value is Locale {
@@ -74,7 +68,6 @@ export function loadPreferences(): Preferences {
   }
 
   const next: Preferences = {
-    theme: isTheme(parsed?.theme) ? parsed.theme : defaults.theme,
     locale: isLocale(parsed?.locale) ? parsed.locale : defaults.locale,
     referralCode:
       typeof parsed?.referralCode === "string" && parsed.referralCode.length >= 4

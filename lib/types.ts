@@ -1,7 +1,3 @@
-export const THEME_MODES = ["light", "dark", "system"] as const
-export type ThemeMode = (typeof THEME_MODES)[number]
-export type ResolvedTheme = "light" | "dark"
-
 export const LOCALES = ["ru", "en"] as const
 export type Locale = (typeof LOCALES)[number]
 
@@ -30,7 +26,6 @@ export type SessionSnapshot = {
 }
 
 export type Preferences = {
-  theme: ThemeMode
   locale: Locale
   referralCode: string
   session: SessionSnapshot

@@ -1,4 +1,4 @@
-import { Mark } from "@/components/brand/mark"
+import { HorizonMark, Wordmark } from "@/components/brand/identity"
 
 export function BrandPanel({
   lead,
@@ -12,8 +12,8 @@ export function BrandPanel({
   return (
     <aside className="brand-panel">
       <div>
-        <Mark size={84} title="NEBULA" />
-        <p className="brand-name">NEBULA</p>
+        <HorizonMark size={58} />
+        <p className="brand-name" aria-label="NEBULA"><Wordmark /></p>
         <p className="label brand-vpn">VPN</p>
       </div>
       <p className="brand-lead">{lead}</p>

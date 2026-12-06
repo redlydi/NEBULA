@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog"
 import { reissueAccount, type AccountClient } from "@/lib/account"
 import type { Copy } from "@/lib/i18n"
-import type { Locale, ThemeMode } from "@/lib/types"
+import type { Locale } from "@/lib/types"
 import { formatDate } from "@/lib/format"
 import { haptic, writeClipboard } from "@/lib/telegram"
 
@@ -20,22 +20,18 @@ type SheetId = "support" | "faq" | "about" | "privacy" | "terms" | "guide" | "de
 export function SettingsScreen({
   t,
   locale,
-  theme,
   code,
   name,
   mode,
   clients,
-  onTheme,
   onLocale,
 }: {
   t: Copy
   locale: Locale
-  theme: ThemeMode
   code: string
   name: string
   mode: "" | "telegram" | "development"
   clients: AccountClient[]
-  onTheme: (theme: ThemeMode) => void
   onLocale: (locale: Locale) => void
 }) {
   const [sheet, setSheet] = useState<SheetId>(null)
@@ -53,11 +49,6 @@ export function SettingsScreen({
     if (id === "faq") setOpenFaq(t.faq.items[0]?.id ?? null)
   }
 
-  const themes: { id: ThemeMode; label: string }[] = [
-    { id: "light", label: t.settings.light },
-    { id: "dark", label: t.settings.dark },
-    { id: "system", label: t.settings.system },
-  ]
   const languages: { id: Locale; label: string }[] = [
     { id: "ru", label: t.settings.ru },
     { id: "en", label: t.settings.en },
@@ -93,24 +84,16 @@ export function SettingsScreen({
       <h1 className="h1">{t.settings.title}</h1>
 
       <div className="setting-group">
-        <p className="label" id="theme-label">
-          {t.settings.theme}
-        </p>
-        <div className="segmented" role="radiogroup" aria-labelledby="theme-label">
-          {themes.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="radio"
-              aria-checked={theme === item.id}
-              onClick={() => {
-                onTheme(item.id)
-                haptic("select")
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
+        <p className="label">{t.settings.account}</p>
+        <div className="setting-list">
+          <div className="account-summary">
+            <span aria-hidden="true" className="account-initial">{name?.slice(0, 1).toUpperCase() || "N"}</span>
+            <div><strong>{name || "NEBULA"}</strong>
+              <p className="caption">{mode === "telegram" ? "Telegram" : t.settings.local}</p>
+            </div>
+          </div>
+          <SettingRow icon="guide" label={t.settings.guide} onClick={() => openSheet("guide")} />
+          <SettingRow icon="devices" label={t.settings.devices} onClick={() => openSheet("devices")} />
         </div>
       </div>
 
@@ -137,25 +120,13 @@ export function SettingsScreen({
       </div>
 
       <div className="setting-group">
-        <p className="label">{t.settings.account}</p>
-        <div className="setting-list">
-          <div className="setting-row">
-            <span>{name || t.settings.local}</span>
-            <span className="caption">{mode === "telegram" ? "Telegram" : t.settings.local}</span>
-          </div>
-          <SettingRow label={t.settings.guide} onClick={() => openSheet("guide")} />
-          <SettingRow label={t.settings.devices} onClick={() => openSheet("devices")} />
-        </div>
-      </div>
-
-      <div className="setting-group">
         <p className="label">{t.settings.help}</p>
         <div className="setting-list">
-          <SettingRow label={t.settings.support} onClick={() => openSheet("support")} />
-          <SettingRow label={t.settings.faq} onClick={() => openSheet("faq")} />
-          <SettingRow label={t.settings.about} onClick={() => openSheet("about")} />
-          <SettingRow label={t.settings.privacy} onClick={() => openSheet("privacy")} />
-          <SettingRow label={t.settings.terms} onClick={() => openSheet("terms")} />
+          <SettingRow icon="support" label={t.settings.support} onClick={() => openSheet("support")} />
+          <SettingRow icon="faq" label={t.settings.faq} onClick={() => openSheet("faq")} />
+          <SettingRow icon="about" label={t.settings.about} onClick={() => openSheet("about")} />
+          <SettingRow icon="privacy" label={t.settings.privacy} onClick={() => openSheet("privacy")} />
+          <SettingRow icon="terms" label={t.settings.terms} onClick={() => openSheet("terms")} />
         </div>
       </div>
 
@@ -265,9 +236,24 @@ export function SettingsScreen({
   )
 }
 
-function SettingRow({ label, onClick }: { label: string; onClick: () => void }) {
+const settingPaths = {
+  guide: "M4 13h8m-3-3 3 3-3 3M5 8V5h14v14H5v-2",
+  devices: "M4 5h16v10H4zm5 14h6m-3-4v4",
+  support: "M5 13v-2a7 7 0 0 1 14 0v5h-3v-4h3M5 12h3v4H5v-4m14 4v3h-5",
+  faq: "M4 5h16v11H9l-5 3V5zm4 5h8m-8 3h5",
+  about: "M12 3 21 12l-9 9-9-9zm0 7v5m0-7v.1",
+  privacy: "M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3zm-3 9 2 2 4-4",
+  terms: "M6 3h8l4 4v14H6zm8 0v5h4M9 12h6m-6 4h6",
+}
+
+function SettingRow({ icon, label, onClick }: {
+  icon: keyof typeof settingPaths
+  label: string
+  onClick: () => void
+}) {
   return (
     <button type="button" className="setting-row" onClick={onClick}>
+      <svg className="setting-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={settingPaths[icon]} /></svg>
       <span>{label}</span>
       <IconChevronRight />
     </button>

@@ -1,16 +1,8 @@
 "use client"
 
-import { Mark } from "@/components/brand/mark"
-import { IconFriends, IconPlans, IconSettings } from "@/components/icons"
+import { NavIcon } from "./nav-icon"
 import type { Copy } from "@/lib/i18n"
 import type { TabId } from "@/lib/types"
-
-const ICONS = {
-  home: MarkIcon,
-  pricing: IconPlans,
-  friends: IconFriends,
-  settings: IconSettings,
-} as const
 
 export function TabBar({
   tab,
@@ -27,8 +19,8 @@ export function TabBar({
 
   return (
     <nav className="tabbar" aria-label={labels.label} data-hidden={hidden || undefined}>
+      <span className="nav-lens" aria-hidden="true" style={{ transform: `translateX(${items.indexOf(tab) * 100}%)` }} />
       {items.map((id) => {
-        const Icon = ICONS[id]
         const active = tab === id
         return (
           <button
@@ -37,15 +29,11 @@ export function TabBar({
             aria-current={active ? "page" : undefined}
             onClick={() => onChange(id)}
           >
-            <Icon />
+            <NavIcon id={id} />
             <span>{labels[id]}</span>
           </button>
         )
       })}
     </nav>
   )
-}
-
-function MarkIcon() {
-  return <Mark size={22} variant="mono" />
 }

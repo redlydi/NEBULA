@@ -62,10 +62,10 @@ export function haptic(kind: "light" | "select" | "success" | "error") {
   }
 }
 
-export function applyTelegramChrome(theme: "light" | "dark") {
+export function applyTelegramChrome() {
   const app = getTelegram()
   if (!app) return
-  const background = theme === "dark" ? "#090B13" : "#F3F4F7"
+  const background = "#08080C"
   try {
     if (supports(app, "6.1")) {
       app.setHeaderColor?.(background)

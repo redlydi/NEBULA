@@ -17,6 +17,8 @@ export function HomeScreen({
   action,
   planLabel,
   expiresLabel,
+  daysLeft,
+  trafficRatio,
   devicesLabel,
   trafficLabel,
   happLabel,
@@ -35,6 +37,8 @@ export function HomeScreen({
   action: string
   planLabel: string
   expiresLabel: string
+  daysLeft: number | null
+  trafficRatio: number | null
   devicesLabel: string
   trafficLabel: string
   happLabel: string
@@ -55,11 +59,15 @@ export function HomeScreen({
         </div>
       </div>
       <dl className="readouts">
-        <div><dt>{t.home.expires}</dt><dd>{expiresLabel}</dd></div>
-        <div><dt>{t.home.traffic}</dt><dd>{trafficLabel}</dd></div>
+        <div><dt>{t.home.expires}</dt><dd>{expiresLabel}</dd>
+          {daysLeft !== null && <small className="term-note">{locale === "ru" ? "Осталось" : "Remaining"}: {daysLeft} {locale === "ru" ? "дн." : "d"}</small>}
+        </div>
+        <div><dt>{t.home.traffic}</dt><dd>{trafficLabel}</dd>
+          {trafficRatio !== null && <progress className="usage-meter" aria-label={t.home.traffic} max={1} value={trafficRatio} />}
+        </div>
       </dl>
       <div className="launch">
-        <button type="button" className="happ-cta" disabled={state === "opening" || state === "loading" || (action === t.home.actionOpen && !canOpen)} aria-busy={state === "opening" || state === "loading"} onClick={onOrb}>
+        <button type="button" className="happ-cta glass-action" disabled={state === "opening" || state === "loading" || (action === t.home.actionOpen && !canOpen)} aria-busy={state === "opening" || state === "loading"} onClick={onOrb}>
           {state === "opening" ? title : action} <span aria-hidden="true">{state === "opening" || state === "loading" ? "…" : "↗"}</span>
         </button>
         <p className="caption">{locale === "ru" ? "VPN подключается в приложении Happ." : "Connect your VPN in the Happ app."}</p>
