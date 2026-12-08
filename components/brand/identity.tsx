@@ -1,8 +1,8 @@
-export const HORIZON_MARK = "M2 21V10L10 2h5l-8 9v8l12-12V2h5v10L12 24H7l12-12v-1L7 23H2z"
+export const HORIZON_MARK = "M183 0H322L108 217V366L129 391L381 143V3L554 174V379L377 560H238L448 356V198L186 457V560L6 380V175Z"
 
 export function HorizonMark({ size = 24 }: { size?: number }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 26 26" className="horizon-mark">
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 560 560" className="horizon-mark">
       <path d={HORIZON_MARK} fill="currentColor" />
     </svg>
   )
