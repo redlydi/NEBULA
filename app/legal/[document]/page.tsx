@@ -12,6 +12,9 @@ export default async function LegalPage({ params }: { params: Promise<{ document
   const key = english ? document.slice(0, -3) : document
   if (key !== "privacy" && key !== "terms") notFound()
   const t = documents[english ? "en" : "ru"]
+  const operator = process.env.NEBULA_LEGAL_OPERATOR?.trim()
+  const email = process.env.NEBULA_PRIVACY_EMAIL?.trim()
+  const retention = process.env[english ? "NEBULA_RETENTION_EN" : "NEBULA_RETENTION_RU"]?.trim()
   const policy = t[key]
   const suffix = english ? "-en" : ""
   return (
@@ -24,7 +27,10 @@ export default async function LegalPage({ params }: { params: Promise<{ document
           ))}
         </nav>
         <h1>{policy.title}</h1>
-        <p className="caption">{t.revised}</p>
+        <p className="caption">{(!operator || !email || !retention) && (english ? "Draft · " : "Проект документа · ")}{t.revised}</p>
+        {operator && <section><h2>{english ? "Service operator" : "Оператор сервиса"}</h2><p>{operator}</p></section>}
+        {email && <a href={`mailto:${email}`}>{email}</a>}
+        {key === "privacy" && retention && <section><h2>{english ? "Retention periods" : "Сроки хранения"}</h2><p>{retention}</p></section>}
         {policy.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
       </article>
     </main>
