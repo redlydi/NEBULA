@@ -1310,3 +1310,15 @@
 .compare-block summary { cursor:pointer; padding:13px 10px; min-height:44px; color:var(--text-secondary); font-size:14px; }
 .compare-block[open] summary { color:var(--text); }
 .compare-block[open] .compare { margin-bottom:12px; }
+.document-view { height:100dvh; overflow:auto; padding:calc(var(--safe-top) + 20px) 20px calc(var(--safe-bottom) + 32px); }
+.document-view article { max-width:44rem; margin:auto; }
+.document-view a,.document-links a { color:var(--blue); display:inline-flex; align-items:center; min-height:44px; }
+.document-view nav,.document-links { display:flex; flex-wrap:wrap; gap:4px 16px; }
+.document-view nav a[aria-current] { color:var(--text); text-decoration:underline; text-underline-offset:5px; }
+.document-view h1 { font-size:clamp(27px,6vw,40px); line-height:1.12; margin:20px 0 8px; }
+.document-view h2 { font-size:18px; margin:24px 0 7px; }
+.document-view section p { line-height:1.6; color:var(--text-secondary); }
+.method-list { display:grid; gap:8px; margin:16px 0; }
+.method-list li { display:flex; align-items:center; gap:12px; padding:12px; background:var(--bg-secondary); border-radius:14px; }
+.method-list svg { flex:none; width:32px; height:32px; }
+.method-list small { display:block; color:var(--text-secondary); }

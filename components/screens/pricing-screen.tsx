@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
+import { PaymentMethods } from "./payment-methods"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
@@ -131,7 +132,9 @@ export function PricingScreen({ t, locale }: { t: Copy; locale: Locale }) {
         <Button type="button" className="pay glass-action" size="lg" onClick={() => { setShowNotice(true); haptic("light") }}>
           {t.pricing.pay} {formatRub(total, locale)}
         </Button>
-        <p className="caption fine" role="status">{showNotice ? t.pricing.fine : ""}</p>
+        <PaymentMethods open={showNotice} onOpenChange={setShowNotice} locale={locale}
+          summary={`${t.pricing.plans[planId].name} · ${formatRub(total, locale)} ${t.pricing.forPeriod[period]}`}
+          notice={t.pricing.fine} />
       </div>
 
       <form className="promo" onSubmit={onApply}>

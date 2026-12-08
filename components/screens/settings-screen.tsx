@@ -1,5 +1,6 @@
 "use client"
 
+import { documents } from "@/lib/legal"
 import { useState } from "react"
 import { IconChevron, IconChevronRight } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -15,7 +16,7 @@ import type { Locale } from "@/lib/types"
 import { formatDate } from "@/lib/format"
 import { haptic, writeClipboard } from "@/lib/telegram"
 
-type SheetId = "support" | "faq" | "about" | "privacy" | "terms" | "guide" | "devices" | null
+type SheetId = "support" | "faq" | "about" | "guide" | "devices" | null
 
 export function SettingsScreen({
   t,
@@ -61,11 +62,7 @@ export function SettingsScreen({
         ? t.faq
         : sheet === "about"
           ? t.about
-          : sheet === "privacy"
-            ? t.privacy
-            : sheet === "terms"
-              ? t.terms
-              : sheet === "guide"
+          : sheet === "guide"
                 ? t.guide
                 : sheet === "devices"
                   ? { title: t.settings.devices, intro: t.home.noteActive }
@@ -125,11 +122,19 @@ export function SettingsScreen({
           <SettingRow icon="support" label={t.settings.support} onClick={() => openSheet("support")} />
           <SettingRow icon="faq" label={t.settings.faq} onClick={() => openSheet("faq")} />
           <SettingRow icon="about" label={t.settings.about} onClick={() => openSheet("about")} />
-          <SettingRow icon="privacy" label={t.settings.privacy} onClick={() => openSheet("privacy")} />
-          <SettingRow icon="terms" label={t.settings.terms} onClick={() => openSheet("terms")} />
         </div>
       </div>
 
+      <section className="setting-group">
+        <h2 className="label">{documents[locale].documents}</h2>
+        <div className="setting-list">
+          {(["privacy", "terms"] as const).map(id => (
+            <a key={id} className="setting-row" href={`/legal/${id}${locale === "en" ? "-en" : ""}`}>
+              {documents[locale][id].title}<IconChevronRight />
+            </a>
+          ))}
+        </div>
+      </section>
       <Dialog
         open={sheetOpen}
         onOpenChange={(open) => {
@@ -218,7 +223,7 @@ export function SettingsScreen({
                     </ul>
                   )
                 ) : null}
-                {sheet === "about" || sheet === "privacy" || sheet === "terms" ? (
+                {sheet === "about" ? (
                   <div className="legal">
                     {sheetCopy && "paragraphs" in sheetCopy
                       ? sheetCopy.paragraphs.map((paragraph) => (
